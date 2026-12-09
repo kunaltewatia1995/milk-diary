@@ -81,11 +81,13 @@ function showPage(p){document.querySelectorAll('main section').forEach(x=>x.clas
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 $('bottomAdd').onclick=()=>openPaymentModal();
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authError').textContent='';$('signInBtn').disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('signInBtn').disabled=false;if(error){$('authError').textContent=error.message;return}await boot()});
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authError').textContent='';$('signInBtn').disabled=true;$('signInBtn').textContent='Signing in…';try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(!data?.user)throw new Error('Sign-in succeeded but no user session was returned. Please try again.');await boot(data.user)}catch(err){$('authError').textContent=err?.message||'Unable to sign in. Please try again.'}finally{$('signInBtn').disabled=false;$('signInBtn').textContent='Sign in'}});
 $('signOutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
 $('addPaymentTop').onclick=()=>openPaymentModal();$('addPaymentBtn').onclick=()=>openPaymentModal();$('addServiceBtn').onclick=()=>openServiceModal();$('addBillBtn').onclick=()=>openBillModal();
-async function boot(){
- const {data:{user}}=await sb.auth.getUser();if(!user){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');return}
+async function boot(signedInUser=null){
+ let user=signedInUser;
+ if(!user){const {data,error}=await sb.auth.getSession();if(error)throw error;user=data?.session?.user||null}
+ if(!user){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');return}
  currentUser=user;$('userEmail').textContent=user.email||'';
  $('authView').classList.add('hidden');$('appView').classList.remove('hidden');showError('');
  await loadHousehold();
