@@ -36,7 +36,7 @@ table tbody tr{transition:background .18s}table tbody tr:hover{background:#f5fbf
 .bottomnav button{border:0;background:transparent;color:#71868a;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;border-radius:12px;font-size:11px;font-weight:700;min-width:60px;transition:color .2s,background .2s,transform .2s}
 .bottomnav button .navicon{font-size:19px;line-height:1.1}.bottomnav button.active{color:var(--deep);background:#e5f4f2}.bottomnav button:active{transform:scale(.92)}
 .bottomnav button.add-main{background:var(--teal);color:white;width:52px;height:52px;min-width:52px;border-radius:17px;margin-top:-25px;box-shadow:0 8px 20px #087f8c45;font-size:22px}
-.chart{height:170px;display:flex;align-items:end;gap:12px;padding:18px 8px 4px;border-bottom:1px solid var(--line)}.barcol{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px}.bar{width:min(30px,70%);min-height:4px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#26a6a2,#087f8c);transform-origin:bottom;animation:growBar .7s cubic-bezier(.2,.75,.25,1) both}.barcol small{font-size:11px;color:var(--muted)}@keyframes growBar{from{transform:scaleY(.05);opacity:.3}to{transform:scaleY(1);opacity:1}}
+.chart{height:170px;display:flex;align-items:end;gap:12px;padding:18px 8px 4px;border-bottom:1px solid var(--line)}.compact-chart{height:125px;gap:9px;padding-top:12px}.barcol{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px}.bar{width:min(30px,70%);min-height:4px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#26a6a2,#087f8c);transform-origin:bottom;animation:growBar .7s cubic-bezier(.2,.75,.25,1) both}.barcol small{font-size:11px;color:var(--muted)}@keyframes growBar{from{transform:scaleY(.05);opacity:.3}to{transform:scaleY(1);opacity:1}}
 @media(min-width:701px){.bottomnav{bottom:18px}.shell{padding-bottom:100px}}
 @media(max-width:700px){body{padding-bottom:100px}.shell{padding:17px 15px 110px}.top{margin-bottom:17px}.apphead{align-items:center}.nav{display:none}.sectionhead{align-items:center}.stat{padding:16px}.stat strong{font-size:23px}.bottomnav{bottom:8px}.bottomnav button{min-width:54px;padding:6px 7px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
@@ -55,6 +55,7 @@ table tbody tr{transition:background .18s}table tbody tr:hover{background:#f5fbf
  <main>
   <section id="page-home">
    <div class="grid" style="margin-bottom:18px"><div class="stat"><small>Paid this month</small><strong id="monthSpend">₹0</strong></div><div class="stat"><small>Payments recorded</small><strong id="paymentCount">0</strong></div><div class="stat"><small>Active services</small><strong id="serviceCount">0</strong></div></div>
+   <div class="panel" style="margin-bottom:16px"><div class="sectionhead"><div><h2>Monthly spending</h2><div class="muted" style="font-size:12px">Last six months</div></div><strong id="homeChartTotal" class="amount"></strong></div><div id="homeMonthlyChart" class="chart compact-chart"></div><div class="muted" style="font-size:12px;margin-top:9px">Based on payments recorded. Outstanding bills are not included.</div></div>
    <div class="panel"><div class="sectionhead"><h2>Recent payments</h2><button class="btn ghost" data-goto="payments">View all</button></div><div id="recentPayments" class="tablewrap"></div></div>
   </section>
   <section id="page-services" class="hidden"><div class="sectionhead"><h2>Your services</h2><button class="btn" id="addServiceBtn">+ Add service</button></div><div id="servicesList" class="grid"></div></section>
@@ -112,7 +113,7 @@ async function loadServices(){
 async function loadPayments(){
  const {data,error}=await sb.from('homeledger_payments').select('id,service_id,payment_date,amount,payment_method,notes').eq('household_id',household.id).is('archived_at',null).order('payment_date',{ascending:false}).limit(100);
  if(error){showError('Could not load payments: '+error.message);return}
- payments=data||[];renderPayments();renderReports();
+ payments=data||[];renderPayments();renderReports();renderHomeChart();
  const now=new Date(),month=now.getMonth(),year=now.getFullYear();
  const paid=payments.filter(p=>{const d=new Date(p.payment_date+'T00:00:00');return d.getMonth()===month&&d.getFullYear()===year}).reduce((a,p)=>a+Number(p.amount),0);
  $('monthSpend').textContent=money(paid);$('paymentCount').textContent=payments.length;
@@ -120,13 +121,19 @@ async function loadPayments(){
 function serviceName(id){return services.find(s=>s.id===id)?.name||'Direct payment'}
 function paymentRows(list){return list.length?'<table><thead><tr><th>Date</th><th>Service</th><th>Method</th><th>Amount</th></tr></thead><tbody>'+list.map(p=>'<tr><td>'+dateFmt(p.payment_date)+'</td><td>'+safe(serviceName(p.service_id))+'</td><td>'+safe(p.payment_method||'—')+'</td><td class="amount">'+money(p.amount)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No payments recorded yet.</div>'}
 function renderPayments(){$('paymentsTable').innerHTML=paymentRows(payments);$('recentPayments').innerHTML=paymentRows(payments.slice(0,5))}
-function renderReports(){
+function buildMonthlyData(){
  const now=new Date(),months=[];
  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({year:d.getFullYear(),month:d.getMonth(),label:d.toLocaleDateString('en-IN',{month:'short'}),amount:0})}
  payments.forEach(p=>{const d=new Date(p.payment_date+'T00:00:00');const m=months.find(x=>x.year===d.getFullYear()&&x.month===d.getMonth());if(m)m.amount+=Number(p.amount||0)});
- const max=Math.max(1,...months.map(m=>m.amount));$('reportTotal').textContent=money(months.reduce((a,m)=>a+m.amount,0));
- $('monthlyChart').innerHTML=months.map(m=>'<div class="barcol" title="'+safe(m.label)+': '+money(m.amount)+'"><div class="bar" style="height:'+Math.max(4,(m.amount/max)*100)+'%;animation-delay:'+((months.indexOf(m))*.07)+'s"></div><small>'+safe(m.label)+'</small></div>').join('');
+ return months;
 }
+function renderMonthlyChart(targetId, totalId, compact=false){
+ const months=buildMonthlyData(),max=Math.max(1,...months.map(m=>m.amount));
+ $(totalId).textContent=money(months.reduce((a,m)=>a+m.amount,0));
+ $(targetId).innerHTML=months.map((m,i)=>'<div class="barcol" title="'+safe(m.label)+': '+money(m.amount)+'"><div class="bar" style="height:'+Math.max(4,(m.amount/max)*100)+'%;animation-delay:'+(i*.07)+'s"></div><small>'+safe(m.label)+'</small></div>').join('');
+}
+function renderReports(){renderMonthlyChart('monthlyChart','reportTotal')}
+function renderHomeChart(){renderMonthlyChart('homeMonthlyChart','homeChartTotal',true)}
 function modal(title,body){$('modalRoot').innerHTML='<div class="modalback" id="modalBack"><div class="modal"><div class="modalhead"><h2>'+title+'</h2><button class="close" id="modalClose">×</button></div>'+body+'</div></div>';$('modalClose').onclick=closeModal;$('modalBack').onclick=e=>{if(e.target.id==='modalBack')closeModal()}}
 function closeModal(){$('modalRoot').innerHTML=''}
 function openServiceModal(){
