@@ -10,6 +10,36 @@
 button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1120px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:21px}.mark{width:38px;height:38px;border-radius:12px;background:var(--teal);color:white;display:grid;place-items:center;font-weight:900}.muted{color:var(--muted)}.hidden{display:none!important}
 .auth{max-width:430px;margin:8vh auto;background:white;padding:30px;border-radius:20px;box-shadow:0 12px 40px #143c4410}.auth h1{margin:0 0 6px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;font-weight:650;color:#52696e}.field input,.field select,.field textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline-color:var(--teal)}.btn{border:0;background:var(--teal);color:white;padding:11px 16px;border-radius:10px;font-weight:700}.btn:hover{background:var(--deep)}.btn.secondary{background:#e7f2f2;color:var(--deep)}.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.btn.full{width:100%}.error{color:var(--red);font-size:13px;margin-top:10px}.apphead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.nav{display:flex;gap:7px;overflow:auto;margin:20px 0}.nav button{border:0;background:transparent;color:var(--muted);padding:10px 14px;border-radius:10px;font-weight:700;white-space:nowrap}.nav button.active{background:#dff0f0;color:var(--deep)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.panel,.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.stat small{color:var(--muted);font-weight:650}.stat strong{display:block;font-size:25px;margin-top:5px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}.sectionhead h2{margin:0;font-size:19px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);font-weight:700}td{font-size:14px}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#e8f4f1;color:#176c5c;font-size:12px;font-weight:700}.empty{text-align:center;padding:30px;color:var(--muted)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.wide{grid-column:1/-1}.notice{background:#fff8e7;border:1px solid #f2e4bd;color:#725a1b;padding:12px;border-radius:10px;font-size:13px;margin:12px 0}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#183238;color:white;padding:11px 16px;border-radius:10px;z-index:5;box-shadow:0 5px 25px #0002}.amount{font-variant-numeric:tabular-nums}.service-card h3{margin:0 0 5px}.service-card p{margin:0;color:var(--muted);font-size:13px}.service-card{display:flex;justify-content:space-between;align-items:center;gap:10px}.modalback{position:fixed;inset:0;background:#102b2f77;display:grid;place-items:center;padding:16px;z-index:4}.modal{background:white;width:min(540px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:22px}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h2{margin:0}.close{border:0;background:#eef4f4;border-radius:50%;width:34px;height:34px;font-size:20px}
 @media(max-width:700px){.shell{padding:15px}.grid{grid-template-columns:1fr 1fr}.stat strong{font-size:21px}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.auth{margin:5vh 15px;padding:23px}}@media(max-width:420px){.grid{grid-template-columns:1fr}}
+
+/* HomeLedger UI polish + motion */
+:root{--teal:#087f8c;--deep:#075b66;--bg:#f3f8f8;--ink:#183238;--muted:#71868a;--line:#e4eded;--accent:#dff2f1;--shadow:0 10px 30px rgba(13,73,79,.07)}
+body{background:radial-gradient(ellipse at 15% 0%,#e5f5f3 0,transparent 34%),var(--bg);padding-bottom:94px}
+.shell{max-width:1160px;padding:26px 28px 40px}
+.brand{letter-spacing:-.45px}.mark{box-shadow:0 7px 16px #087f8c35;transition:transform .25s ease}.brand:hover .mark{transform:rotate(-8deg) scale(1.06)}
+.panel,.stat{border:1px solid rgba(220,235,235,.9);border-radius:19px;box-shadow:var(--shadow);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.panel:hover,.stat:hover{transform:translateY(-3px);box-shadow:0 15px 34px rgba(13,73,79,.10);border-color:#c9e4e2}
+.stat{position:relative;overflow:hidden;padding:21px}.stat:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-28px;top:-35px;background:var(--accent);opacity:.8}
+.stat small,.stat strong{position:relative;z-index:1}.stat strong{letter-spacing:-.8px;font-size:29px}
+.btn{border-radius:12px;box-shadow:0 5px 12px #087f8c1b;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #087f8c2b}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.field input,.field select,.field textarea{border-radius:12px;transition:border-color .2s,box-shadow .2s}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal);box-shadow:0 0 0 4px #087f8c18;outline:0}
+.nav{gap:6px;margin:24px 0}.nav button{transition:background .2s,color .2s,transform .2s}.nav button:hover{transform:translateY(-1px);background:#eaf4f3}.nav button.active{background:var(--accent);box-shadow:inset 0 0 0 1px #c9e7e4}
+main section{animation:pageIn .34s cubic-bezier(.2,.75,.25,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.panel,.stat,.service-card{animation:cardIn .45s cubic-bezier(.2,.75,.25,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modalback{backdrop-filter:blur(5px);animation:fadeIn .2s ease both}.modal{border-radius:22px;box-shadow:0 24px 80px #0b30344a;animation:modalIn .26s cubic-bezier(.18,.85,.3,1.15) both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.toast{border-radius:13px;animation:toastIn .25s ease both}@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+table tbody tr{transition:background .18s}table tbody tr:hover{background:#f5fbfa}
+.service-card{min-height:92px}.pill{background:#e4f4ef}
+.bottomnav{position:fixed;z-index:3;bottom:12px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:flex;justify-content:space-around;align-items:center;padding:8px 10px;background:rgba(255,255,255,.92);border:1px solid #dceaea;border-radius:20px;box-shadow:0 12px 40px #123c4422;backdrop-filter:blur(14px)}
+.bottomnav button{border:0;background:transparent;color:#71868a;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 10px;border-radius:12px;font-size:11px;font-weight:700;min-width:60px;transition:color .2s,background .2s,transform .2s}
+.bottomnav button .navicon{font-size:19px;line-height:1.1}.bottomnav button.active{color:var(--deep);background:#e5f4f2}.bottomnav button:active{transform:scale(.92)}
+.bottomnav button.add-main{background:var(--teal);color:white;width:52px;height:52px;min-width:52px;border-radius:17px;margin-top:-25px;box-shadow:0 8px 20px #087f8c45;font-size:22px}
+.chart{height:170px;display:flex;align-items:end;gap:12px;padding:18px 8px 4px;border-bottom:1px solid var(--line)}.barcol{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px}.bar{width:min(30px,70%);min-height:4px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#26a6a2,#087f8c);transform-origin:bottom;animation:growBar .7s cubic-bezier(.2,.75,.25,1) both}.barcol small{font-size:11px;color:var(--muted)}@keyframes growBar{from{transform:scaleY(.05);opacity:.3}to{transform:scaleY(1);opacity:1}}
+@media(min-width:701px){.bottomnav{bottom:18px}.shell{padding-bottom:100px}}
+@media(max-width:700px){body{padding-bottom:100px}.shell{padding:17px 15px 110px}.top{margin-bottom:17px}.apphead{align-items:center}.nav{display:none}.sectionhead{align-items:center}.stat{padding:16px}.stat strong{font-size:23px}.bottomnav{bottom:8px}.bottomnav button{min-width:54px;padding:6px 7px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style></head>
 <body>
 <div id="authView" class="auth">
@@ -21,7 +51,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width
 <div id="appView" class="shell hidden">
  <header class="top apphead"><div class="brand"><div class="mark">H</div><span>HomeLedger</span></div><div style="display:flex;align-items:center;gap:12px"><span id="userEmail" class="muted" style="font-size:13px"></span><button class="btn ghost" id="signOutBtn">Sign out</button></div></header>
  <div class="sectionhead"><div><div class="muted" style="font-size:12px">YOUR HOUSEHOLD</div><strong id="householdName">Loading…</strong></div><button class="btn secondary" id="addPaymentTop">+ Add payment</button></div>
- <nav class="nav"><button class="active" data-page="home">Overview</button><button data-page="services">Services</button><button data-page="payments">Payments</button></nav>
+ <nav class="nav"><button class="active" data-page="home">Overview</button><button data-page="services">Services</button><button data-page="payments">Payments</button><button data-page="reports">Reports</button></nav>
  <main>
   <section id="page-home">
    <div class="grid" style="margin-bottom:18px"><div class="stat"><small>Paid this month</small><strong id="monthSpend">₹0</strong></div><div class="stat"><small>Payments recorded</small><strong id="paymentCount">0</strong></div><div class="stat"><small>Active services</small><strong id="serviceCount">0</strong></div></div>
@@ -29,7 +59,9 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width
   </section>
   <section id="page-services" class="hidden"><div class="sectionhead"><h2>Your services</h2><button class="btn" id="addServiceBtn">+ Add service</button></div><div id="servicesList" class="grid"></div></section>
   <section id="page-payments" class="hidden"><div class="sectionhead"><h2>Payment history</h2><button class="btn" id="addPaymentBtn">+ Add payment</button></div><div class="panel tablewrap" id="paymentsTable"></div></section>
+  <section id="page-reports" class="hidden"><div class="sectionhead"><div><h2>Spending reports</h2><div class="muted" style="font-size:13px">Your payment activity over the last six months</div></div></div><div class="panel"><div class="sectionhead"><h2>Monthly spending</h2><strong id="reportTotal" class="amount"></strong></div><div id="monthlyChart" class="chart"></div><div class="muted" style="font-size:12px;margin-top:10px">Based on recorded payments only. Unpaid bills are not counted as spending.</div></div></section>
  </main>
+ <nav class="bottomnav" aria-label="Main navigation"><button class="active" data-page="home"><span class="navicon">⌂</span>Home</button><button data-page="services"><span class="navicon">▦</span>Services</button><button class="add-main" id="bottomAdd" aria-label="Add payment">＋</button><button data-page="payments"><span class="navicon">↕</span>Payments</button><button data-page="reports"><span class="navicon">▥</span>Reports</button></nav>
  <div id="globalError" class="error"></div>
 </div>
 <div id="modalRoot"></div><div id="toastRoot"></div>
@@ -44,8 +76,9 @@ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const dateFmt=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
 function toast(s){$('toastRoot').innerHTML='<div class="toast">'+safe(s)+'</div>';setTimeout(()=>$('toastRoot').innerHTML='',2600)}
 function showError(s){$('globalError').textContent=s||''}
-function showPage(p){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$('page-'+p).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p))}
-document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function showPage(p){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$('page-'+p).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p))}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('bottomAdd').onclick=()=>openPaymentModal();
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authError').textContent='';$('signInBtn').disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('signInBtn').disabled=false;if(error){$('authError').textContent=error.message;return}await boot()});
 $('signOutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
@@ -79,7 +112,7 @@ async function loadServices(){
 async function loadPayments(){
  const {data,error}=await sb.from('homeledger_payments').select('id,service_id,payment_date,amount,payment_method,notes').eq('household_id',household.id).is('archived_at',null).order('payment_date',{ascending:false}).limit(100);
  if(error){showError('Could not load payments: '+error.message);return}
- payments=data||[];renderPayments();
+ payments=data||[];renderPayments();renderReports();
  const now=new Date(),month=now.getMonth(),year=now.getFullYear();
  const paid=payments.filter(p=>{const d=new Date(p.payment_date+'T00:00:00');return d.getMonth()===month&&d.getFullYear()===year}).reduce((a,p)=>a+Number(p.amount),0);
  $('monthSpend').textContent=money(paid);$('paymentCount').textContent=payments.length;
@@ -87,6 +120,13 @@ async function loadPayments(){
 function serviceName(id){return services.find(s=>s.id===id)?.name||'Direct payment'}
 function paymentRows(list){return list.length?'<table><thead><tr><th>Date</th><th>Service</th><th>Method</th><th>Amount</th></tr></thead><tbody>'+list.map(p=>'<tr><td>'+dateFmt(p.payment_date)+'</td><td>'+safe(serviceName(p.service_id))+'</td><td>'+safe(p.payment_method||'—')+'</td><td class="amount">'+money(p.amount)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No payments recorded yet.</div>'}
 function renderPayments(){$('paymentsTable').innerHTML=paymentRows(payments);$('recentPayments').innerHTML=paymentRows(payments.slice(0,5))}
+function renderReports(){
+ const now=new Date(),months=[];
+ for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({year:d.getFullYear(),month:d.getMonth(),label:d.toLocaleDateString('en-IN',{month:'short'}),amount:0})}
+ payments.forEach(p=>{const d=new Date(p.payment_date+'T00:00:00');const m=months.find(x=>x.year===d.getFullYear()&&x.month===d.getMonth());if(m)m.amount+=Number(p.amount||0)});
+ const max=Math.max(1,...months.map(m=>m.amount));$('reportTotal').textContent=money(months.reduce((a,m)=>a+m.amount,0));
+ $('monthlyChart').innerHTML=months.map(m=>'<div class="barcol" title="'+safe(m.label)+': '+money(m.amount)+'"><div class="bar" style="height:'+Math.max(4,(m.amount/max)*100)+'%;animation-delay:'+((months.indexOf(m))*.07)+'s"></div><small>'+safe(m.label)+'</small></div>').join('');
+}
 function modal(title,body){$('modalRoot').innerHTML='<div class="modalback" id="modalBack"><div class="modal"><div class="modalhead"><h2>'+title+'</h2><button class="close" id="modalClose">×</button></div>'+body+'</div></div>';$('modalClose').onclick=closeModal;$('modalBack').onclick=e=>{if(e.target.id==='modalBack')closeModal()}}
 function closeModal(){$('modalRoot').innerHTML=''}
 function openServiceModal(){
