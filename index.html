@@ -1,941 +1,105 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#166534">
-  <title>Milk Diary</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-
-*{box-sizing:border-box}
-:root{--green:#176b3a;--dark:#10542d;--soft:#eaf5ee;--ink:#183326;--muted:#718176;--line:#e5ece7}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#f5f8f5;color:var(--ink)}
-header{background:var(--dark);color:#fff;padding:10px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px}header h1{margin:0;font-size:20px;line-height:1.2}header p{display:none}
-main{max-width:1180px;margin:auto;padding:9px 13px 24px}
-.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;margin-bottom:9px;box-shadow:0 2px 9px #173c240d}
-input,button{font:inherit;border-radius:8px;padding:8px 10px}input{border:1px solid #d6e1d9;width:100%;min-width:0;background:#fff;color:var(--ink)}
-input:focus{outline:2px solid #b8dfc5;border-color:var(--green)}button{border:0;cursor:pointer;background:var(--green);color:#fff;font-weight:650}button.secondary{background:var(--soft);color:var(--dark)}button:disabled{opacity:.55}.hidden{display:none!important}
-.login{max-width:400px;margin:70px auto}.login input{margin:7px 0}
-.month-row{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.tabs{display:flex;gap:7px;margin:0;min-width:0;overflow-x:auto}.tabs button{flex:0 0 auto;white-space:nowrap;padding:8px 13px;background:#e8f0ea;color:#315b40}.tabs button.active{background:var(--dark);color:#fff}
-.supplier-tab{display:flex;flex:1;min-width:0}.supplier-tab>button{flex:1;min-width:0}.compact-btn{padding:7px 10px;font-size:13px;white-space:nowrap}
-.supplier-manage-list{display:grid;gap:8px;margin-top:14px}.supplier-manage-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf1ed}.supplier-manage-row:last-child{border-bottom:0}.supplier-manage-row span{overflow-wrap:anywhere}
-.supplier-add-row{display:flex;gap:8px;margin-top:12px}.supplier-add-row input{flex:1}
-.dialog-backdrop{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px;z-index:1000}.dialog{background:#fff;border-radius:15px;padding:19px;width:min(100%,440px);box-shadow:0 12px 40px #0003}.dialog-actions{display:grid;gap:10px;margin-top:16px}.dialog-actions button{width:100%}button.danger{background:#b42318}button.outline-danger{background:#fff0ef;color:#b42318}
-.overview{padding:12px 14px}.overview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.overview-title{font-size:12px;font-weight:750;color:#496052;text-transform:uppercase;letter-spacing:.06em}.overview-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.overview-controls input[type=month]{width:165px}
-.milk-choice{display:flex;gap:6px;margin:0}.milk-choice label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fafcfb}.milk-choice input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:var(--green)}
-.summary-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}.summary-item{background:#f6faf7;border:1px solid #edf2ee;border-radius:9px;padding:8px 10px;min-width:0}.summary-item small{display:block;color:var(--muted);font-size:11px}.summary-item strong{display:block;margin-top:3px;font-size:17px}
-.summary-detail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:7px}.summary-detail .summary-item{background:#fff;padding:7px 9px}.summary-detail strong{font-size:14px}
-details.rate-settings{margin-top:9px;border-top:1px solid var(--line);padding-top:9px}details.rate-settings summary{cursor:pointer;color:var(--dark);font-size:13px;font-weight:700}
-.settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}.settings-grid label{font-size:12px;color:#53675a;font-weight:650}.settings-grid input{display:block;margin-top:5px}.rate-actions{display:flex;align-items:center;gap:10px;margin-top:9px}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:420px}th,td{padding:7px 9px;border-bottom:1px solid #edf1ed;text-align:center}th{background:#f4f8f5;color:#53675a;font-size:12px;font-weight:700}
-td:first-child,th:first-child{text-align:left}td:first-child{font-weight:650;color:#4c6153;font-size:13px}td input{min-width:72px;text-align:center;padding:7px 8px;border-radius:7px}tbody tr:hover{background:#fbfdfb}
-.daily-card{padding:12px 14px}.daily-heading{margin-bottom:8px}.daily-heading h3{margin:0;font-size:17px}.daily-heading .muted{margin:3px 0 0}
-.bulk-save-row{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:9px;position:sticky;bottom:6px;background:#ffffffed;backdrop-filter:blur(8px);padding:9px 0 2px}.bulk-save-row button{min-width:145px;box-shadow:0 3px 10px #176b3a24}.save-hint{margin-right:auto}
-.muted{color:var(--muted);font-size:12px}.message{margin-top:8px;font-size:13px}.green{color:#166534}.red{color:#b42318}
-@media(max-width:700px){main{padding:8px 8px 20px}header{padding:9px 12px;min-height:50px}header h1{font-size:18px}.card{padding:10px;margin-bottom:8px}.overview-head{align-items:flex-start}.overview-controls{width:100%}.overview-controls input[type=month]{flex:1;width:auto}.summary-strip{gap:6px}.summary-item{padding:7px}.summary-item strong{font-size:15px}.summary-detail{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}th,td{padding:6px 5px}.bulk-save-row{bottom:3px}}
-@media(max-width:420px){.milk-choice{width:100%}.milk-choice label{flex:1;justify-content:center}.summary-item small{font-size:10px}.summary-item strong{font-size:13px}.save-hint{font-size:11px}}
-@media print{header,.tabs,.no-print,#login,details.rate-settings{display:none!important}body{background:#fff}.card{box-shadow:none;border:0;padding:0}main{max-width:none;padding:0}}
-
-
-.profile-bar{display:flex;justify-content:flex-end;align-items:center;min-height:30px;flex:0 0 auto}
-.profile-trigger{background:#ffffff1c;color:#fff;border:1px solid #ffffff38}
-.profile-trigger:hover{background:#ffffff2b}
-.profile-avatar{background:#d6eadc;color:#10542d}
-.profile-menu-wrap{position:relative}
-.profile-trigger{display:flex;align-items:center;gap:7px;padding:6px 10px}
-.profile-avatar{display:inline-flex;width:19px;height:19px;border-radius:50%;align-items:center;justify-content:center;background:#d6eadc;color:#10542d;font-size:9px}
-.profile-chevron{font-size:15px;line-height:1}
-.profile-menu{position:absolute;right:0;top:calc(100% + 7px);z-index:950;width:min(260px,calc(100vw - 28px));padding:8px;background:#fff;border:1px solid #e5ece7;border-radius:12px;box-shadow:0 10px 28px #173c2420}
-.profile-email{padding:9px 10px;font-size:12px;color:#718176;overflow-wrap:anywhere}
-.profile-menu-divider{height:1px;background:#e5ece7;margin:3px 0}
-.profile-logout{width:100%;text-align:left;background:transparent;color:#b42318;padding:9px 10px;font-size:13px}
-.profile-logout:hover{background:#fff3f2}
-
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:14px 0}
-.auth-tabs button{padding:8px 5px;font-size:11px;background:#edf4ef;color:#315b40}
-.auth-tabs button.active{background:var(--dark);color:#fff}
-.auth-label{display:block;margin:9px 0 3px;font-size:12px;font-weight:700;color:#53675a}
-#login .message{overflow-wrap:anywhere}
-
-
-  </style>
-</head>
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HomeLedger</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--teal:#087f8c;--deep:#075b66;--bg:#f4f8f8;--ink:#183238;--muted:#6c8185;--line:#e2ebeb;--white:#fff;--red:#b54747}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1120px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:21px}.mark{width:38px;height:38px;border-radius:12px;background:var(--teal);color:white;display:grid;place-items:center;font-weight:900}.muted{color:var(--muted)}.hidden{display:none!important}
+.auth{max-width:430px;margin:8vh auto;background:white;padding:30px;border-radius:20px;box-shadow:0 12px 40px #143c4410}.auth h1{margin:0 0 6px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;font-weight:650;color:#52696e}.field input,.field select,.field textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline-color:var(--teal)}.btn{border:0;background:var(--teal);color:white;padding:11px 16px;border-radius:10px;font-weight:700}.btn:hover{background:var(--deep)}.btn.secondary{background:#e7f2f2;color:var(--deep)}.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.btn.full{width:100%}.error{color:var(--red);font-size:13px;margin-top:10px}.apphead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.nav{display:flex;gap:7px;overflow:auto;margin:20px 0}.nav button{border:0;background:transparent;color:var(--muted);padding:10px 14px;border-radius:10px;font-weight:700;white-space:nowrap}.nav button.active{background:#dff0f0;color:var(--deep)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.panel,.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.stat small{color:var(--muted);font-weight:650}.stat strong{display:block;font-size:25px;margin-top:5px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}.sectionhead h2{margin:0;font-size:19px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);font-weight:700}td{font-size:14px}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#e8f4f1;color:#176c5c;font-size:12px;font-weight:700}.empty{text-align:center;padding:30px;color:var(--muted)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.wide{grid-column:1/-1}.notice{background:#fff8e7;border:1px solid #f2e4bd;color:#725a1b;padding:12px;border-radius:10px;font-size:13px;margin:12px 0}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#183238;color:white;padding:11px 16px;border-radius:10px;z-index:5;box-shadow:0 5px 25px #0002}.amount{font-variant-numeric:tabular-nums}.service-card h3{margin:0 0 5px}.service-card p{margin:0;color:var(--muted);font-size:13px}.service-card{display:flex;justify-content:space-between;align-items:center;gap:10px}.modalback{position:fixed;inset:0;background:#102b2f77;display:grid;place-items:center;padding:16px;z-index:4}.modal{background:white;width:min(540px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:22px}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h2{margin:0}.close{border:0;background:#eef4f4;border-radius:50%;width:34px;height:34px;font-size:20px}
+@media(max-width:700px){.shell{padding:15px}.grid{grid-template-columns:1fr 1fr}.stat strong{font-size:21px}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.auth{margin:5vh 15px;padding:23px}}@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style></head>
 <body>
-<header>
-  <h1>🥛 Milk Diary</h1>
-  <div class="profile-bar no-print hidden" id="profileBar">
-    <div class="profile-menu-wrap">
-      <button class="secondary compact-btn profile-trigger" id="profileTrigger"
-        onclick="toggleProfileMenu()" aria-haspopup="true" aria-expanded="false"
-        aria-controls="profileMenu" title="User profile">
-        <span class="profile-avatar" aria-hidden="true">●</span>
-        <span>Profile</span><span class="profile-chevron" aria-hidden="true">⌄</span>
-      </button>
-      <div class="profile-menu hidden" id="profileMenu" role="menu">
-        <div class="profile-email" id="profileEmail"></div>
-        <div class="profile-menu-divider"></div>
-        <button class="profile-logout" onclick="logout()" role="menuitem">Sign out</button>
-      </div>
-    </div>
-  </div>
-</header>
-
-<section id="login" class="login card">
-  <h2>Welcome to Milk Diary</h2>
-  <p class="muted">Create an account or sign in using your mobile number.</p>
-  <div class="auth-tabs">
-    <button type="button" id="signupTab" class="active" onclick="setAuthMode('signup')">Create account</button>
-    <button type="button" id="phoneLoginTab" onclick="setAuthMode('phoneLogin')">Mobile login</button>
-    <button type="button" id="emailLoginTab" onclick="setAuthMode('emailLogin')">Existing email login</button>
-  </div>
-  <label id="phoneLabel" class="auth-label" for="phoneNumber">Mobile number</label>
-  <input id="phoneNumber" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile number">
-  <label id="emailLabel" class="auth-label hidden" for="email">Email address</label>
-  <input id="email" class="hidden" type="email" autocomplete="email" placeholder="Existing email address">
-  <label class="auth-label" for="password">Password</label>
-  <input id="password" type="password" autocomplete="new-password" placeholder="Choose a password (minimum 8 characters)">
-  <div id="confirmPasswordWrap">
-    <label class="auth-label" for="confirmPassword">Confirm password</label>
-    <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter password again">
-  </div>
-  <button id="authSubmit" style="width:100%;margin-top:8px" onclick="submitAuth()">Create account</button>
-  <div id="loginMsg" class="message" role="status" aria-live="polite"></div>
-  <p class="muted" style="margin-top:12px">Mobile numbers are used as login IDs and are not verified by SMS. Keep your password safe.</p>
-</section>
-
-<main id="app" class="hidden">
-  <div class="month-row no-print" style="margin:0 0 12px">
-    <div class="tabs" id="supplierTabs" style="flex:1;margin:0"></div>
-    <button class="secondary compact-btn" onclick="openManageSuppliers()">Manage</button>
-  </div>
-
-  <div id="manageSuppliersDialog" class="dialog-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manageSuppliersTitle">
-    <div class="dialog">
-      <div class="month-row">
-        <h3 id="manageSuppliersTitle">Manage suppliers</h3>
-        <button id="closeManageSuppliersBtn" class="secondary compact-btn" onclick="closeManageSuppliers()">Close</button>
-      </div>
-      <p id="supplierDialogIntro" class="muted">Add or manage your suppliers. Each supplier has its own diary and billing history.</p>
-      <div class="supplier-add-row">
-        <input id="newSupplierName" type="text" placeholder="New supplier name" maxlength="80">
-        <button class="compact-btn" onclick="addSupplier()">Add</button>
-      </div>
-      <div id="supplierManageList" class="supplier-manage-list"></div>
-      <p id="supplierStatus" class="message muted"></p>
-    </div>
-  </div>
-
-  <div id="deleteDialog" class="dialog-backdrop hidden" style="z-index:1010" role="dialog" aria-modal="true" aria-labelledby="deleteDialogTitle">
-    <div class="dialog">
-      <h3 id="deleteDialogTitle">Delete supplier</h3>
-      <p id="deleteDialogText" class="muted">Choose how you want to delete this supplier.</p>
-      <div class="dialog-actions">
-        <button class="secondary" onclick="deleteSupplierOnly()">Delete supplier only (keep history)</button>
-        <button class="danger" onclick="permanentlyDeleteSupplier()">Permanently delete supplier and all data</button>
-        <button class="secondary" onclick="closeDeleteDialog()">Cancel</button>
-      </div>
-      <p id="deleteDialogStatus" class="message"></p>
-    </div>
-  </div>
-
-  <section class="card overview">
-    <div class="overview-head">
-      <div class="overview-title">Monthly overview</div>
-      <div class="overview-controls">
-        <input type="month" id="month" onchange="loadDiary()" aria-label="Select month">
-        <div class="milk-choice no-print" aria-label="Milk type for this supplier and month">
-          <label><input type="checkbox" id="cowOnly" onchange="changeMilkMode('cow')"> Cow only</label>
-          <label><input type="checkbox" id="buffaloOnly" onchange="changeMilkMode('buffalo')"> Buffalo only</label>
-        </div>
-      </div>
-    </div>
-    <div class="summary-strip">
-      <div class="summary-item"><small>Total quantity</small><strong id="totalQty">0 L</strong></div>
-      <div class="summary-item"><small>Total bill</small><strong id="totalAmount">₹0</strong></div>
-      <div class="summary-item"><small>Current rate</small><strong id="rateSummary">—</strong></div>
-    </div>
-    <div class="summary-detail">
-      <div class="summary-item" id="cowQtyStat"><small>Cow quantity</small><strong id="cowTotal">0 L</strong></div>
-      <div class="summary-item" id="buffaloQtyStat"><small>Buffalo quantity</small><strong id="buffaloTotal">0 L</strong></div>
-      <div class="summary-item" id="cowAmountStat"><small>Cow amount</small><strong id="cowAmount">₹0</strong></div>
-      <div class="summary-item" id="buffaloAmountStat"><small>Buffalo amount</small><strong id="buffaloAmount">₹0</strong></div>
-    </div>
-    <details class="rate-settings no-print" id="rateCard">
-      <summary>Milk rates & settings</summary>
-      <div class="settings-grid">
-        <label id="cowRateField">Cow rate (₹/L)<input type="number" id="cowRate" min="0" step="0.01"></label>
-        <label id="buffaloRateField">Buffalo rate (₹/L)<input type="number" id="buffaloRate" min="0" step="0.01"></label>
-        <label>Effective from<input type="date" id="rateDate"></label>
-      </div>
-      <div class="rate-actions"><button class="compact-btn" onclick="saveRates()">Save rates</button><p id="rateStatus" class="message"></p></div>
-    </details>
+<div id="authView" class="auth">
+ <div class="brand"><div class="mark">H</div>HomeLedger</div>
+ <h1 style="margin-top:25px">Welcome home</h1><p class="muted">Sign in to manage household services and payments.</p>
+ <form id="authForm"><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" required minlength="6"></div><button class="btn full" id="signInBtn">Sign in</button></form>
+ <p class="muted" style="font-size:13px;margin-bottom:0">Use the HomeLedger development account you created in Supabase.</p><div id="authError" class="error"></div>
+</div>
+<div id="appView" class="shell hidden">
+ <header class="top apphead"><div class="brand"><div class="mark">H</div><span>HomeLedger</span></div><div style="display:flex;align-items:center;gap:12px"><span id="userEmail" class="muted" style="font-size:13px"></span><button class="btn ghost" id="signOutBtn">Sign out</button></div></header>
+ <div class="sectionhead"><div><div class="muted" style="font-size:12px">YOUR HOUSEHOLD</div><strong id="householdName">Loading…</strong></div><button class="btn secondary" id="addPaymentTop">+ Add payment</button></div>
+ <nav class="nav"><button class="active" data-page="home">Overview</button><button data-page="services">Services</button><button data-page="payments">Payments</button></nav>
+ <main>
+  <section id="page-home">
+   <div class="grid" style="margin-bottom:18px"><div class="stat"><small>Paid this month</small><strong id="monthSpend">₹0</strong></div><div class="stat"><small>Payments recorded</small><strong id="paymentCount">0</strong></div><div class="stat"><small>Active services</small><strong id="serviceCount">0</strong></div></div>
+   <div class="panel"><div class="sectionhead"><h2>Recent payments</h2><button class="btn ghost" data-goto="payments">View all</button></div><div id="recentPayments" class="tablewrap"></div></div>
   </section>
-
-  <div class="card daily-card">
-    <div class="month-row daily-heading">
-      <div><h3>Daily entries</h3><p class="muted">Enter quantities in litres, then save once.</p></div>
-      <button class="secondary no-print" onclick="window.print()">
-        Print / Save PDF
-      </button>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th id="cowHeader">Cow (L)</th>
-            <th id="buffaloHeader">Buffalo (L)</th>
-          </tr>
-        </thead>
-        <tbody id="diaryRows"></tbody>
-      </table>
-    </div>
-    <div class="bulk-save-row no-print">
-      <span class="muted save-hint">Save all dates together</span>
-      <button id="saveAllButton" onclick="saveAllEntries()">Save all entries</button>
-    </div>
-    <p id="status" class="message"></p>
-  </div>
-</main>
-
+  <section id="page-services" class="hidden"><div class="sectionhead"><h2>Your services</h2><button class="btn" id="addServiceBtn">+ Add service</button></div><div id="servicesList" class="grid"></div></section>
+  <section id="page-payments" class="hidden"><div class="sectionhead"><h2>Payment history</h2><button class="btn" id="addPaymentBtn">+ Add payment</button></div><div class="panel tablewrap" id="paymentsTable"></div></section>
+ </main>
+ <div id="globalError" class="error"></div>
+</div>
+<div id="modalRoot"></div><div id="toastRoot"></div>
 <script>
-  // SUPABASE CONFIGURATION
-  const SUPABASE_URL = __SUPABASE_URL__;
-  const SUPABASE_KEY = __SUPABASE_KEY__;
-
-  const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
-
-  let currentUser = null;
-  let suppliers = [];
-  let activeSupplier = null;
-  let entries = [];
-  let rates = [];
-  let milkMode = "both";
-  let authMode = "signup";
-  let firstSupplierSetup = false;
-
-  const money = n => "₹" + Number(n).toFixed(2);
-  const quantity = n => Number(n).toFixed(2);
-  const el = id => document.getElementById(id);
-
-  function selectedMonth() {
-    return el("month").value;
-  }
-
-  function milkModeStorageKey() {
-    return `milkDiaryMode:${currentUser.id}:${activeSupplier.id}:${selectedMonth()}`;
-  }
-
-  function loadMilkMode() {
-    milkMode = localStorage.getItem(milkModeStorageKey()) || "both";
-    el("cowOnly").checked = milkMode === "cow";
-    el("buffaloOnly").checked = milkMode === "buffalo";
-    applyMilkMode();
-  }
-
-  function changeMilkMode(selected) {
-    const cowChecked = el("cowOnly").checked;
-    const buffaloChecked = el("buffaloOnly").checked;
-
-    // The two options are mutually exclusive. Unchecking the selected option
-    // returns the view to Both milk types.
-    if (selected === "cow" && cowChecked) {
-      milkMode = "cow";
-      el("buffaloOnly").checked = false;
-    } else if (selected === "buffalo" && buffaloChecked) {
-      milkMode = "buffalo";
-      el("cowOnly").checked = false;
-    } else {
-      milkMode = "both";
-      el("cowOnly").checked = false;
-      el("buffaloOnly").checked = false;
-    }
-
-    localStorage.setItem(milkModeStorageKey(), milkMode);
-    applyMilkMode();
-    renderDiaryForSelectedMonth();
-    renderSummary();
-  }
-
-  function applyMilkMode() {
-    const showCow = milkMode !== "buffalo";
-    const showBuffalo = milkMode !== "cow";
-
-    ["cowQtyStat", "cowAmountStat", "cowHeader", "cowRateField"]
-      .forEach(id => el(id).classList.toggle("hidden", !showCow));
-    ["buffaloQtyStat", "buffaloAmountStat", "buffaloHeader", "buffaloRateField"]
-      .forEach(id => el(id).classList.toggle("hidden", !showBuffalo));
-
-  }
-
-  function renderDiaryForSelectedMonth() {
-    const [year, month] = selectedMonth().split("-").map(Number);
-    if (year && month) renderDiary(year, month, new Date(year, month, 0).getDate());
-  }
-
-  // Mobile-number accounts use a deterministic, synthetic email identifier
-  // because Supabase Email/Password Auth does not natively support usernames.
-  // No email is sent; Email confirmations must be disabled in Supabase Auth.
-  const PHONE_LOGIN_DOMAIN = "users.milk-diary-psi.vercel.app";
-
-  function normalizeIndianMobile(value) {
-    let digits = String(value || "").replace(/\D/g, "");
-    if (digits.length === 10) digits = "91" + digits;
-    if (digits.length === 12 && digits.startsWith("91") && /^[6-9]/.test(digits.slice(2))) return digits;
-    return null;
-  }
-
-  function phoneLoginEmail(phoneDigits) {
-    return `md${phoneDigits}@${PHONE_LOGIN_DOMAIN}`;
-  }
-
-  function setAuthMode(mode) {
-    authMode = mode;
-    const isEmail = mode === "emailLogin";
-    const isSignup = mode === "signup";
-    el("phoneNumber").classList.toggle("hidden", isEmail);
-    el("phoneLabel").classList.toggle("hidden", isEmail);
-    el("email").classList.toggle("hidden", !isEmail);
-    el("emailLabel").classList.toggle("hidden", !isEmail);
-    el("confirmPasswordWrap").classList.toggle("hidden", !isSignup);
-    el("password").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
-    el("authSubmit").textContent = isSignup ? "Create account" : "Sign in";
-    el("signupTab").classList.toggle("active", isSignup);
-    el("phoneLoginTab").classList.toggle("active", mode === "phoneLogin");
-    el("emailLoginTab").classList.toggle("active", isEmail);
-    el("loginMsg").textContent = "";
-  }
-
-  async function submitAuth() {
-    const password = el("password").value;
-    if (password.length < 8) {
-      el("loginMsg").textContent = "Please use a password with at least 8 characters.";
-      return;
-    }
-
-    let email;
-    let phoneDigits = null;
-    if (authMode === "emailLogin") {
-      email = el("email").value.trim().toLowerCase();
-      if (!email) {
-        el("loginMsg").textContent = "Enter your email address.";
-        return;
-      }
-    } else {
-      phoneDigits = normalizeIndianMobile(el("phoneNumber").value);
-      if (!phoneDigits) {
-        el("loginMsg").textContent = "Enter a valid Indian 10-digit mobile number.";
-        return;
-      }
-      email = phoneLoginEmail(phoneDigits);
-    }
-
-    if (authMode === "signup") {
-      if (password !== el("confirmPassword").value) {
-        el("loginMsg").textContent = "Passwords do not match.";
-        return;
-      }
-      el("loginMsg").textContent = "Creating your account...";
-      const { data, error } = await db.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            phone_login: phoneDigits,
-            login_method: "mobile_password"
-          }
-        }
-      });
-      if (error) {
-        el("loginMsg").textContent = error.message;
-        return;
-      }
-      if (!data.session) {
-        el("loginMsg").textContent = "Account request received, but Supabase email confirmation is still enabled. Disable email confirmations in Authentication settings, then try registration again.";
-        return;
-      }
-      currentUser = data.user;
-      await startApp();
-      return;
-    }
-
-    el("loginMsg").textContent = "Signing in...";
-    const { data, error } = await db.auth.signInWithPassword({ email, password });
-    if (error) {
-      el("loginMsg").textContent = error.message;
-      return;
-    }
-    currentUser = data.user;
-    await startApp();
-  }
-
-  async function logout() {
-    await db.auth.signOut();
-    location.reload();
-  }
-
-  async function startApp() {
-    el("login").classList.add("hidden");
-    el("app").classList.remove("hidden");
-    const profilePhone = currentUser.user_metadata?.phone_login;
-    el("profileEmail").textContent = profilePhone
-      ? `+${profilePhone}`
-      : (currentUser.email || "Signed-in account");
-    el("profileBar").classList.remove("hidden");
-
-    const now = new Date();
-    el("month").value =
-      now.getFullYear() + "-" +
-      String(now.getMonth() + 1).padStart(2, "0");
-
-    el("rateDate").value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
-
-    await loadSuppliers();
-  }
-
-  async function loadSuppliers() {
-    const { data, error } = await db
-      .from("suppliers")
-      .select("*")
-      .eq("is_active", true)
-      .order("id");
-
-    if (error) {
-      alert("Unable to load suppliers: " + error.message);
-      return;
-    }
-
-    suppliers = data || [];
-
-    activeSupplier = suppliers[0] || null;
-    renderTabs();
-    if (activeSupplier) {
-      await loadDiary();
-    } else {
-      firstSupplierSetup = true;
-      el("status").textContent = "Add your first supplier to start your milk diary.";
-      renderSummary();
-      openManageSuppliers(true);
-    }
-  }
-
-  async function addSupplier() {
-    const name = el("newSupplierName").value.trim();
-
-    if (!name) {
-      el("supplierStatus").textContent = "Please enter a supplier name.";
-      return;
-    }
-
-    el("supplierStatus").textContent = "Adding supplier...";
-
-    const { data, error } = await db
-      .from("suppliers")
-      .insert({
-        name,
-        user_id: currentUser.id,
-        is_active: true
-      })
-      .select("*")
-      .single();
-
-    if (error) {
-      el("supplierStatus").textContent =
-        "Could not add supplier: " + error.message;
-      return;
-    }
-
-    suppliers.push(data);
-    activeSupplier = data;
-    el("newSupplierName").value = "";
-    el("supplierStatus").textContent = "Supplier added successfully.";
-    renderTabs();
-    renderSupplierManageList();
-    if (firstSupplierSetup) {
-      firstSupplierSetup = false;
-      closeManageSuppliers(true);
-    }
-    await loadDiary();
-  }
-
-  let supplierPendingDeletion = null;
-
-  function renderTabs() {
-    el("supplierTabs").innerHTML = "";
-    suppliers.forEach(supplier => {
-      const btn = document.createElement("button");
-      btn.textContent = supplier.name;
-      btn.className = supplier.id === activeSupplier?.id ? "active" : "";
-      btn.onclick = async () => {
-        activeSupplier = supplier;
-        renderTabs();
-        await loadDiary();
-      };
-      el("supplierTabs").appendChild(btn);
-    });
-  }
-
-  function openManageSuppliers(firstSetup = false) {
-    renderSupplierManageList();
-    el("supplierStatus").textContent = "";
-    el("manageSuppliersTitle").textContent = firstSetup ? "Add your first supplier" : "Manage suppliers";
-    el("supplierDialogIntro").textContent = firstSetup
-      ? "Before you start, add the person or dairy you buy milk from. You can add more suppliers later."
-      : "Add or manage your suppliers. Each supplier has its own diary and billing history.";
-    el("closeManageSuppliersBtn").classList.toggle("hidden", firstSetup && suppliers.length === 0);
-    el("supplierManageList").classList.toggle("hidden", firstSetup && suppliers.length === 0);
-    el("newSupplierName").placeholder = firstSetup ? "Enter your first supplier name" : "New supplier name";
-    el("manageSuppliersDialog").classList.remove("hidden");
-    if (firstSetup) setTimeout(() => el("newSupplierName").focus(), 50);
-  }
-
-  function closeManageSuppliers(force = false) {
-    if (firstSupplierSetup && suppliers.length === 0 && !force) return;
-    el("manageSuppliersDialog").classList.add("hidden");
-  }
-
-  function renderSupplierManageList() {
-    const list = el("supplierManageList");
-    list.innerHTML = "";
-    if (!suppliers.length) {
-      list.textContent = "No active suppliers yet.";
-      return;
-    }
-    suppliers.forEach(supplier => {
-      const row = document.createElement("div");
-      row.className = "supplier-manage-row";
-      const name = document.createElement("span");
-      name.textContent = supplier.name;
-      const del = document.createElement("button");
-      del.textContent = "Delete…";
-      del.className = "outline-danger compact-btn";
-      del.onclick = () => openDeleteDialog(supplier);
-      row.append(name, del);
-      list.appendChild(row);
-    });
-  }
-
-  function openDeleteDialog(supplier) {
-    supplierPendingDeletion = supplier;
-    el("deleteDialogTitle").textContent = "Delete " + supplier.name + "?";
-    el("deleteDialogText").textContent =
-      "Choose whether to hide this supplier and keep its history, or permanently delete all associated records.";
-    el("deleteDialogStatus").textContent = "";
-    el("manageSuppliersDialog").classList.add("hidden");
-    el("deleteDialog").classList.remove("hidden");
-  }
-
-  function closeDeleteDialog() {
-    el("deleteDialog").classList.add("hidden");
-    supplierPendingDeletion = null;
-    openManageSuppliers();
-  }
-
-  async function deleteSupplierOnly() {
-    if (!supplierPendingDeletion) return;
-    const supplier = supplierPendingDeletion;
-    el("deleteDialogStatus").textContent = "Removing supplier from active list...";
-
-    const { error } = await db.from("suppliers")
-      .update({ is_active: false })
-      .eq("id", supplier.id)
-      .eq("user_id", currentUser.id);
-
-    if (error) {
-      el("deleteDialogStatus").textContent = "Could not delete supplier: " + error.message;
-      return;
-    }
-
-    suppliers = suppliers.filter(s => s.id !== supplier.id);
-    if (activeSupplier?.id === supplier.id) activeSupplier = suppliers[0] || null;
-    closeDeleteDialog();
-    renderTabs();
-    renderSupplierManageList();
-
-    if (activeSupplier) {
-      await loadDiary();
-    } else {
-      entries = [];
-      rates = [];
-      el("diaryRows").innerHTML = "";
-      renderSummary();
-      el("status").textContent = "Add a supplier to continue your milk diary.";
-      firstSupplierSetup = true;
-      openManageSuppliers(true);
-    }
-    el("supplierStatus").textContent = "Supplier hidden. Its entries, rates and payment history are retained.";
-  }
-
-  async function permanentlyDeleteSupplier() {
-    if (!supplierPendingDeletion) return;
-    const supplier = supplierPendingDeletion;
-    const confirmed = confirm(
-      "PERMANENT DELETE: This will delete " + supplier.name +
-      " and its milk entries, rates and payment records. This cannot be undone. Continue?"
-    );
-    if (!confirmed) return;
-
-    el("deleteDialogStatus").textContent = "Permanently deleting supplier and related records...";
-
-    // Delete dependent rows explicitly to avoid relying on database cascade settings.
-    const steps = [
-      ["milk_entries", "supplier_id"],
-      ["milk_rates", "supplier_id"],
-      ["payments", "supplier_id"]
-    ];
-
-    for (const [table, column] of steps) {
-      const { error } = await db.from(table).delete()
-        .eq(column, supplier.id)
-        .eq("user_id", currentUser.id);
-      if (error) {
-        el("deleteDialogStatus").textContent =
-          "Deletion stopped at " + table + ": " + error.message +
-          ". Please check the database policies before retrying.";
-        return;
-      }
-    }
-
-    const { error } = await db.from("suppliers").delete()
-      .eq("id", supplier.id)
-      .eq("user_id", currentUser.id);
-
-    if (error) {
-      el("deleteDialogStatus").textContent = "Could not delete supplier: " + error.message;
-      return;
-    }
-
-    suppliers = suppliers.filter(s => s.id !== supplier.id);
-    if (activeSupplier?.id === supplier.id) activeSupplier = suppliers[0] || null;
-    closeDeleteDialog();
-    renderTabs();
-    renderSupplierManageList();
-
-    if (activeSupplier) {
-      await loadDiary();
-    } else {
-      entries = [];
-      rates = [];
-      el("diaryRows").innerHTML = "";
-      renderSummary();
-      el("status").textContent = "Add a supplier to continue your milk diary.";
-      firstSupplierSetup = true;
-      openManageSuppliers(true);
-    }
-    el("supplierStatus").textContent = "Supplier and associated records permanently deleted.";
-  }
-
-  async function loadDiary() {
-    if (!activeSupplier) {
-      el("diaryRows").innerHTML = "";
-      el("status").textContent = "Add a supplier to start entering milk.";
-      return;
-    }
-
-    const month = selectedMonth();
-    if (!month) return;
-
-    const [year, m] = month.split("-").map(Number);
-    const lastDay = new Date(year, m, 0).getDate();
-    const start = month + "-01";
-    const end = month + "-" + String(lastDay).padStart(2, "0");
-
-    el("status").textContent = "Loading...";
-
-    const [entryResult, rateResult] = await Promise.all([
-      db.from("milk_entries")
-        .select("*")
-        .eq("supplier_id", activeSupplier.id)
-        .gte("entry_date", start)
-        .lte("entry_date", end),
-
-      db.from("milk_rates")
-        .select("*")
-        .eq("supplier_id", activeSupplier.id)
-        .lte("effective_from", end)
-    ]);
-
-    if (entryResult.error || rateResult.error) {
-      el("status").textContent =
-        "Error: " +
-        (entryResult.error || rateResult.error).message;
-      return;
-    }
-
-    entries = entryResult.data || [];
-    rates = rateResult.data || [];
-
-    loadMilkMode();
-    renderDiary(year, m, lastDay);
-    renderSummary();
-    el("status").textContent = "";
-  }
-
-  function renderDiary(year, month, lastDay) {
-    const tbody = el("diaryRows");
-    tbody.innerHTML = "";
-
-    for (let day = 1; day <= lastDay; day++) {
-      const date =
-        year + "-" +
-        String(month).padStart(2, "0") + "-" +
-        String(day).padStart(2, "0");
-
-      const entry = entries.find(e => e.entry_date === date);
-      const cow = entry ? entry.cow_quantity : "";
-      const buffalo = entry ? entry.buffalo_quantity : "";
-
-      const tr = document.createElement("tr");
-
-      const dateCell = document.createElement("td");
-      dateCell.textContent = String(day).padStart(2, "0") +
-        "/" + String(month).padStart(2, "0") +
-        "/" + year;
-
-      const cowCell = document.createElement("td");
-      cowCell.className = milkMode === "buffalo" ? "hidden" : "";
-      const cowInput = document.createElement("input");
-      cowInput.type = "number";
-      cowInput.min = "0";
-      cowInput.step = "0.01";
-      cowInput.placeholder = "0";
-      cowInput.value = cow;
-      cowInput.id = "cow-" + day;
-      cowCell.appendChild(cowInput);
-
-      const buffaloCell = document.createElement("td");
-      buffaloCell.className = milkMode === "cow" ? "hidden" : "";
-      const buffaloInput = document.createElement("input");
-      buffaloInput.type = "number";
-      buffaloInput.min = "0";
-      buffaloInput.step = "0.01";
-      buffaloInput.placeholder = "0";
-      buffaloInput.value = buffalo;
-      buffaloInput.id = "buffalo-" + day;
-      buffaloCell.appendChild(buffaloInput);
-
-      tr.append(dateCell, cowCell, buffaloCell);
-      tbody.appendChild(tr);
-    }
-  }
-
-  async function saveAllEntries() {
-    if (!activeSupplier) {
-      el("status").textContent = "Please add or select a supplier first.";
-      return;
-    }
-
-    const month = selectedMonth();
-    if (!month) {
-      el("status").textContent = "Please select a month.";
-      return;
-    }
-
-    const [year, monthNumber] = month.split("-").map(Number);
-    const lastDay = new Date(year, monthNumber, 0).getDate();
-    const records = [];
-
-    for (let day = 1; day <= lastDay; day++) {
-      const date = `${month}-${String(day).padStart(2, "0")}`;
-      const cowRaw = el("cow-" + day).value.trim();
-      const buffaloRaw = el("buffalo-" + day).value.trim();
-      const cow = cowRaw === "" ? 0 : Number(cowRaw);
-      const buffalo = buffaloRaw === "" ? 0 : Number(buffaloRaw);
-      const existing = entries.find(e => e.entry_date === date);
-
-      if (!Number.isFinite(cow) || !Number.isFinite(buffalo) || cow < 0 || buffalo < 0) {
-        el("status").textContent = `Invalid quantity on day ${day}. Enter zero or a positive number.`;
-        return;
-      }
-
-      // Do not create empty rows for untouched days; retain existing rows even if changed to zero.
-      if (cow === 0 && buffalo === 0 && !existing) continue;
-
-      records.push({
-        supplier_id: activeSupplier.id,
-        user_id: currentUser.id,
-        entry_date: date,
-        cow_quantity: cow,
-        buffalo_quantity: buffalo
-      });
-    }
-
-    if (!records.length) {
-      el("status").textContent = "No entries to save.";
-      return;
-    }
-
-    const button = el("saveAllButton");
-    button.disabled = true;
-    button.textContent = "Saving…";
-    el("status").textContent = `Saving ${records.length} day(s)…`;
-
-    const { error } = await db.from("milk_entries").upsert(records, {
-      onConflict: "supplier_id,entry_date"
-    });
-
-    button.disabled = false;
-    button.textContent = "Save all entries";
-
-    if (error) {
-      el("status").textContent = "Save failed: " + error.message;
-      return;
-    }
-
-    await loadDiary();
-    el("status").textContent = `Successfully saved ${records.length} day(s).`;
-  }
-
-  async function saveRates() {
-    const cow = Number(el("cowRate").value);
-    const buffalo = Number(el("buffaloRate").value);
-    const date = el("rateDate").value;
-
-    if (!date || !Number.isFinite(cow) ||
-        !Number.isFinite(buffalo) || cow < 0 || buffalo < 0) {
-      el("rateStatus").textContent = "Enter valid rates and date.";
-      return;
-    }
-
-    el("rateStatus").textContent = "Saving rates...";
-
-    const records = [];
-    if (milkMode !== "buffalo") {
-      records.push({
-        supplier_id: activeSupplier.id,
-        user_id: currentUser.id,
-        milk_type: "cow",
-        rate_per_litre: cow,
-        effective_from: date
-      });
-    }
-    if (milkMode !== "cow") {
-      records.push({
-        supplier_id: activeSupplier.id,
-        user_id: currentUser.id,
-        milk_type: "buffalo",
-        rate_per_litre: buffalo,
-        effective_from: date
-      });
-    }
-
-    const { error } = await db.from("milk_rates").upsert(records, {
-      onConflict: "supplier_id,milk_type,effective_from"
-    });
-
-    if (error) {
-      el("rateStatus").textContent = error.message;
-      return;
-    }
-
-    el("rateStatus").textContent = "Rates saved successfully.";
-    await loadDiary();
-  }
-
-  function getRate(type, date) {
-    const matching = rates
-      .filter(r => r.milk_type === type &&
-                   r.effective_from <= date)
-      .sort((a, b) =>
-        b.effective_from.localeCompare(a.effective_from)
-      );
-
-    return matching.length
-      ? Number(matching[0].rate_per_litre)
-      : 0;
-  }
-
-  function renderSummary() {
-    let cowQty = 0;
-    let buffaloQty = 0;
-    let cowValue = 0;
-    let buffaloValue = 0;
-
-    entries.forEach(entry => {
-      const cq = Number(entry.cow_quantity || 0);
-      const bq = Number(entry.buffalo_quantity || 0);
-
-      cowQty += cq;
-      buffaloQty += bq;
-
-      cowValue += cq * getRate("cow", entry.entry_date);
-      buffaloValue += bq * getRate("buffalo", entry.entry_date);
-    });
-
-    const visibleCowQty = milkMode === "buffalo" ? 0 : cowQty;
-    const visibleBuffaloQty = milkMode === "cow" ? 0 : buffaloQty;
-    const visibleCowValue = milkMode === "buffalo" ? 0 : cowValue;
-    const visibleBuffaloValue = milkMode === "cow" ? 0 : buffaloValue;
-
-    el("cowTotal").textContent = quantity(visibleCowQty) + " L";
-    el("buffaloTotal").textContent = quantity(visibleBuffaloQty) + " L";
-    el("totalQty").textContent = quantity(visibleCowQty + visibleBuffaloQty) + " L";
-
-    el("cowAmount").textContent = money(visibleCowValue);
-    el("buffaloAmount").textContent = money(visibleBuffaloValue);
-    el("totalAmount").textContent = money(visibleCowValue + visibleBuffaloValue);
-    const rateParts = [];
-    if (milkMode !== "buffalo") {
-      const r = rates.filter(x => x.milk_type === "cow").sort((a,b) => b.effective_from.localeCompare(a.effective_from))[0];
-      if (r) rateParts.push("Cow ₹" + Number(r.rate_per_litre).toFixed(0));
-    }
-    if (milkMode !== "cow") {
-      const r = rates.filter(x => x.milk_type === "buffalo").sort((a,b) => b.effective_from.localeCompare(a.effective_from))[0];
-      if (r) rateParts.push("Buffalo ₹" + Number(r.rate_per_litre).toFixed(0));
-    }
-    el("rateSummary").textContent = rateParts.join(" · ") || "Not set";
-
-  }
-
-
-  function toggleProfileMenu() {
-    const menu = el("profileMenu");
-    const trigger = el("profileTrigger");
-    const willOpen = menu.classList.contains("hidden");
-    menu.classList.toggle("hidden", !willOpen);
-    trigger.setAttribute("aria-expanded", String(willOpen));
-  }
-
-  function closeProfileMenu() {
-    const menu = el("profileMenu");
-    const trigger = el("profileTrigger");
-    if (!menu || !trigger) return;
-    menu.classList.add("hidden");
-    trigger.setAttribute("aria-expanded", "false");
-  }
-
-  document.addEventListener("click", event => {
-    const wrap = document.querySelector(".profile-menu-wrap");
-    if (wrap && !wrap.contains(event.target)) closeProfileMenu();
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeProfileMenu();
-  });
-
-  async function initialize() {
-    setAuthMode("signup");
-    const { data: { session } } = await db.auth.getSession();
-
-    if (session) {
-      currentUser = session.user;
-      await startApp();
-    }
-
-    db.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") location.reload();
-    });
-  }
-
-  initialize();
-</script>
-</body>
-</html>
+const SUPABASE_URL = __SUPABASE_URL__;
+const SUPABASE_KEY = __SUPABASE_KEY__;
+const sb = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null, household=null, services=[], payments=[];
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0));
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateFmt=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
+function toast(s){$('toastRoot').innerHTML='<div class="toast">'+safe(s)+'</div>';setTimeout(()=>$('toastRoot').innerHTML='',2600)}
+function showError(s){$('globalError').textContent=s||''}
+function showPage(p){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$('page-'+p).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p))}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authError').textContent='';$('signInBtn').disabled=true;const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('signInBtn').disabled=false;if(error){$('authError').textContent=error.message;return}await boot()});
+$('signOutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('addPaymentTop').onclick=()=>openPaymentModal();$('addPaymentBtn').onclick=()=>openPaymentModal();$('addServiceBtn').onclick=()=>openServiceModal();
+async function boot(){
+ const {data:{user}}=await sb.auth.getUser();if(!user){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');return}
+ currentUser=user;$('userEmail').textContent=user.email||'';
+ $('authView').classList.add('hidden');$('appView').classList.remove('hidden');showError('');
+ await loadHousehold();
+}
+async function loadHousehold(){
+ const {data:members,error}=await sb.from('homeledger_household_members').select('household_id,role').eq('user_id',currentUser.id).is('archived_at',null);
+ if(error){showError('Could not load household: '+error.message);return}
+ if(!members||!members.length){
+  const name=prompt('Create your household','My Home');if(name===null)return;
+  const {data,error:rpcErr}=await sb.rpc('homeledger_create_household',{p_name:name.trim()||'My Home'});
+  if(rpcErr){showError('Could not create household: '+rpcErr.message);return}
+  await loadHousehold();return;
+ }
+ const hid=members[0].household_id;
+ const {data:h,error:he}=await sb.from('homeledger_households').select('id,name').eq('id',hid).maybeSingle();
+ if(he){showError(he.message);return}household=h;$('householdName').textContent=h?.name||'My household';
+ await Promise.all([loadServices(),loadPayments()]);
+}
+async function loadServices(){
+ const {data,error}=await sb.from('homeledger_services').select('id,name,category,tracking_mode,billing_frequency,is_active').eq('household_id',household.id).is('archived_at',null).order('created_at',{ascending:false});
+ if(error){showError('Could not load services: '+error.message);return}
+ services=data||[];$('serviceCount').textContent=services.filter(s=>s.is_active).length;
+ $('servicesList').innerHTML=services.length?services.map(s=>'<div class="panel service-card"><div><h3>'+safe(s.name)+'</h3><p>'+safe(s.category||'Household')+' · '+safe((s.tracking_mode||'direct').replace('_',' '))+'</p></div><span class="pill">'+(s.is_active?'Active':'Inactive')+'</span></div>').join(''):'<div class="panel empty wide">No services yet. Add your first household service.</div>';
+}
+async function loadPayments(){
+ const {data,error}=await sb.from('homeledger_payments').select('id,service_id,payment_date,amount,payment_method,notes').eq('household_id',household.id).is('archived_at',null).order('payment_date',{ascending:false}).limit(100);
+ if(error){showError('Could not load payments: '+error.message);return}
+ payments=data||[];renderPayments();
+ const now=new Date(),month=now.getMonth(),year=now.getFullYear();
+ const paid=payments.filter(p=>{const d=new Date(p.payment_date+'T00:00:00');return d.getMonth()===month&&d.getFullYear()===year}).reduce((a,p)=>a+Number(p.amount),0);
+ $('monthSpend').textContent=money(paid);$('paymentCount').textContent=payments.length;
+}
+function serviceName(id){return services.find(s=>s.id===id)?.name||'Direct payment'}
+function paymentRows(list){return list.length?'<table><thead><tr><th>Date</th><th>Service</th><th>Method</th><th>Amount</th></tr></thead><tbody>'+list.map(p=>'<tr><td>'+dateFmt(p.payment_date)+'</td><td>'+safe(serviceName(p.service_id))+'</td><td>'+safe(p.payment_method||'—')+'</td><td class="amount">'+money(p.amount)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">No payments recorded yet.</div>'}
+function renderPayments(){$('paymentsTable').innerHTML=paymentRows(payments);$('recentPayments').innerHTML=paymentRows(payments.slice(0,5))}
+function modal(title,body){$('modalRoot').innerHTML='<div class="modalback" id="modalBack"><div class="modal"><div class="modalhead"><h2>'+title+'</h2><button class="close" id="modalClose">×</button></div>'+body+'</div></div>';$('modalClose').onclick=closeModal;$('modalBack').onclick=e=>{if(e.target.id==='modalBack')closeModal()}}
+function closeModal(){$('modalRoot').innerHTML=''}
+function openServiceModal(){
+ modal('Add a service','<form id="serviceForm"><div class="field"><label>Service name</label><input name="name" placeholder="e.g. Newspaper, Electricity, Ironing" required maxlength="80"></div><div class="formgrid"><div class="field"><label>Category</label><select name="category"><option>Household</option><option>Utilities</option><option>Daily essentials</option><option>Maintenance</option><option>Other</option></select></div><div class="field"><label>Tracking style</label><select name="tracking_mode"><option value="direct">Direct payments</option><option value="bill_based">Bills and payments</option><option value="subscription">Subscription</option><option value="usage_based">Usage based</option></select></div></div><div class="field"><label>Billing frequency</label><select name="billing_frequency"><option value="">Not fixed</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="bi_monthly">Every two months</option><option value="yearly">Yearly</option></select></div><button class="btn full">Save service</button></form>');
+ $('serviceForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const row={household_id:household.id,name:f.get('name').trim(),category:f.get('category'),tracking_mode:f.get('tracking_mode'),billing_frequency:f.get('billing_frequency')||null,is_active:true};
+ const {error}=await sb.from('homeledger_services').insert(row);if(error){toast('Could not save: '+error.message);return}closeModal();await loadServices();toast('Service added')};
+}
+function openPaymentModal(){
+ if(!services.length){toast('Add a service first');showPage('services');return}
+ modal('Add payment','<form id="paymentForm"><div class="field"><label>Service</label><select name="service_id" required>'+services.filter(s=>s.is_active).map(s=>'<option value="'+s.id+'">'+safe(s.name)+'</option>').join('')+'</select></div><div class="formgrid"><div class="field"><label>Amount (₹)</label><input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div><div class="field"><label>Payment date</label><input name="payment_date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></div><div class="field"><label>Payment method</label><select name="payment_method"><option value="UPI">UPI</option><option value="Cash">Cash</option><option value="Bank transfer">Bank transfer</option><option value="Card">Card</option><option value="Other">Other</option></select></div><div class="field"><label>Notes (optional)</label><input name="notes" placeholder="e.g. December newspaper"></div></div><div class="notice">This records the amount actually paid. Bill tracking and payment allocation can be added when you need to track outstanding balances.</div><button class="btn full">Save payment</button></form>');
+ $('paymentForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const row={household_id:household.id,service_id:f.get('service_id'),payment_date:f.get('payment_date'),amount:Number(f.get('amount')),payment_method:f.get('payment_method'),notes:f.get('notes')||null,created_by:currentUser.id};
+ const {error}=await sb.from('homeledger_payments').insert(row);if(error){toast('Could not save: '+error.message);return}closeModal();await loadPayments();toast('Payment saved');showPage('payments')};
+}
+sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){location.reload()}});
+boot();
+</script></body></html>
