@@ -40,6 +40,7 @@ table tbody tr{transition:background .18s}table tbody tr:hover{background:#f5fbf
 @media(min-width:701px){.bottomnav{bottom:18px}.shell{padding-bottom:100px}}
 .overview-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:700px){.overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding-bottom:100px}.shell{padding:17px 15px 110px}.top{margin-bottom:17px}.apphead{align-items:center}.nav{display:none}.sectionhead{align-items:center}.stat{padding:16px}.stat strong{font-size:23px}.bottomnav{bottom:8px}.bottomnav button{min-width:54px;padding:6px 7px}}
+.inbox-meta{font-size:12px;color:var(--muted)}.inbox-status{display:inline-block;border-radius:30px;padding:4px 9px;background:#fff4dc;color:#8a6417;font-size:12px;font-weight:700}.inbox-actions{display:flex;gap:7px;flex-wrap:wrap}.inbox-actions button{padding:7px 10px;font-size:12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style></head>
 <body>
@@ -52,7 +53,7 @@ table tbody tr{transition:background .18s}table tbody tr:hover{background:#f5fbf
 <div id="appView" class="shell hidden">
  <header class="top apphead"><div class="brand"><div class="mark">H</div><span>HomeLedger</span></div><div style="display:flex;align-items:center;gap:12px"><span id="userEmail" class="muted" style="font-size:13px"></span><button class="btn ghost" id="signOutBtn">Sign out</button></div></header>
  <div class="sectionhead"><div><div class="muted" style="font-size:12px">YOUR HOUSEHOLD</div><strong id="householdName">Loading…</strong></div><button class="btn secondary" id="addPaymentTop">+ Add payment</button></div>
- <nav class="nav"><button class="active" data-page="home">Overview</button><button data-page="services">Services</button><button data-page="bills">Bills</button><button data-page="payments">Payments</button><button data-page="reports">Reports</button></nav>
+ <nav class="nav"><button class="active" data-page="home">Overview</button><button data-page="services">Services</button><button data-page="bills">Bills</button><button data-page="inbox">Bill Inbox</button><button data-page="payments">Payments</button><button data-page="reports">Reports</button></nav>
  <main>
   <section id="page-home">
    <div class="grid overview-stats" style="margin-bottom:18px"><div class="stat"><small>Paid this month</small><strong id="monthSpend">₹0</strong></div><div class="stat"><small>Payments recorded</small><strong id="paymentCount">0</strong></div><div class="stat"><small>Active services</small><strong id="serviceCount">0</strong></div><div class="stat"><small>Outstanding bills</small><strong id="outstandingTotal">₹0</strong></div></div>
@@ -61,10 +62,11 @@ table tbody tr{transition:background .18s}table tbody tr:hover{background:#f5fbf
   </section>
   <section id="page-services" class="hidden"><div class="sectionhead"><h2>Your services</h2><button class="btn" id="addServiceBtn">+ Add service</button></div><div id="servicesList" class="grid"></div></section>
   <section id="page-bills" class="hidden"><div class="sectionhead"><div><h2>Bills & balances</h2><div class="muted" style="font-size:13px">Track bills and what is still due</div></div><button class="btn" id="addBillBtn">+ Add bill</button></div><div class="grid" style="margin-bottom:16px"><div class="stat"><small>Total billed</small><strong id="billedTotal">₹0</strong></div><div class="stat"><small>Amount paid</small><strong id="billsPaidTotal">₹0</strong></div><div class="stat"><small>Balance due</small><strong id="billsDueTotal">₹0</strong></div></div><div class="panel tablewrap" id="billsTable"></div></section>
+  <section id="page-inbox" class="hidden"><div class="sectionhead"><div><h2>Bill Inbox</h2><div class="muted" style="font-size:13px">Review bills detected from your HomeLedger-Bills Gmail label</div></div><button class="btn secondary" id="refreshImportsBtn">↻ Refresh</button></div><div class="grid" style="margin-bottom:16px"><div class="stat"><small>Pending review</small><strong id="importsPending">0</strong></div><div class="stat"><small>Imported</small><strong id="importsApproved">0</strong></div><div class="stat"><small>Dismissed</small><strong id="importsDismissed">0</strong></div></div><div class="notice">Gmail is not connected yet. This inbox is being prepared first; no emails are being read and no bills are created automatically. Next, we'll connect Gmail with read-only access to the <strong>HomeLedger-Bills</strong> label.</div><div class="panel tablewrap" id="billImportsTable"><div class="empty">Loading bill imports…</div></div></section>
   <section id="page-payments" class="hidden"><div class="sectionhead"><h2>Payment history</h2><button class="btn" id="addPaymentBtn">+ Add payment</button></div><div class="panel tablewrap" id="paymentsTable"></div></section>
   <section id="page-reports" class="hidden"><div class="sectionhead"><div><h2>Spending reports</h2><div class="muted" style="font-size:13px">Your payment activity over the last six months</div></div></div><div class="panel"><div class="sectionhead"><h2>Monthly spending</h2><strong id="reportTotal" class="amount"></strong></div><div id="monthlyChart" class="chart"></div><div class="muted" style="font-size:12px;margin-top:10px">Based on recorded payments only. Unpaid bills are not counted as spending.</div></div></section>
  </main>
- <nav class="bottomnav" aria-label="Main navigation"><button class="active" data-page="home"><span class="navicon">⌂</span>Home</button><button data-page="services"><span class="navicon">▦</span>Services</button><button data-page="bills"><span class="navicon">▤</span>Bills</button><button class="add-main" id="bottomAdd" aria-label="Add payment">＋</button><button data-page="payments"><span class="navicon">↕</span>Payments</button><button data-page="reports"><span class="navicon">▥</span>Reports</button></nav>
+ <nav class="bottomnav" aria-label="Main navigation"><button class="active" data-page="home"><span class="navicon">⌂</span>Home</button><button data-page="services"><span class="navicon">▦</span>Services</button><button data-page="bills"><span class="navicon">▤</span>Bills</button><button data-page="inbox"><span class="navicon">✉</span>Inbox</button><button class="add-main" id="bottomAdd" aria-label="Add payment">＋</button><button data-page="payments"><span class="navicon">↕</span>Payments</button><button data-page="reports"><span class="navicon">▥</span>Reports</button></nav>
  <div id="globalError" class="error"></div>
 </div>
 <div id="modalRoot"></div><div id="toastRoot"></div>
@@ -72,7 +74,7 @@ table tbody tr{transition:background .18s}table tbody tr:hover{background:#f5fbf
 const SUPABASE_URL = __SUPABASE_URL__;
 const SUPABASE_KEY = __SUPABASE_KEY__;
 const sb = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null, household=null, services=[], payments=[], bills=[], paymentAllocations=[];
+let currentUser=null, household=null, services=[], payments=[], bills=[], paymentAllocations=[], billImports=[];
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0));
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -85,7 +87,7 @@ $('bottomAdd').onclick=()=>openPaymentModal();
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('authError').textContent='';$('signInBtn').disabled=true;$('signInBtn').textContent='Signing in…';try{const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(!data?.user)throw new Error('Sign-in succeeded but no user session was returned. Please try again.');await boot(data.user)}catch(err){$('authError').textContent=err?.message||'Unable to sign in. Please try again.'}finally{$('signInBtn').disabled=false;$('signInBtn').textContent='Sign in'}});
 $('signOutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
-$('addPaymentTop').onclick=()=>openPaymentModal();$('addPaymentBtn').onclick=()=>openPaymentModal();$('addServiceBtn').onclick=()=>openServiceModal();$('addBillBtn').onclick=()=>openBillModal();
+$('addPaymentTop').onclick=()=>openPaymentModal();$('addPaymentBtn').onclick=()=>openPaymentModal();$('addServiceBtn').onclick=()=>openServiceModal();$('addBillBtn').onclick=()=>openBillModal();$('refreshImportsBtn').onclick=()=>loadBillImports(true);
 async function boot(signedInUser=null){
  let user=signedInUser;
  if(!user){const {data,error}=await sb.auth.getSession();if(error)throw error;user=data?.session?.user||null}
@@ -106,7 +108,7 @@ async function loadHousehold(){
  const hid=members[0].household_id;
  const {data:h,error:he}=await sb.from('homeledger_households').select('id,name').eq('id',hid).maybeSingle();
  if(he){showError(he.message);return}household=h;$('householdName').textContent=h?.name||'My household';
- await Promise.all([loadServices(),loadPayments()]);await loadBills();
+ await Promise.all([loadServices(),loadPayments()]);await loadBills();await loadBillImports();
 }
 async function loadServices(){
  const {data,error}=await sb.from('homeledger_services').select('id,name,category,tracking_mode,billing_frequency,is_active').eq('household_id',household.id).is('archived_at',null).order('created_at',{ascending:false});
@@ -136,6 +138,16 @@ function allocationSummary(paymentId){
  const rows=paymentAllocations.filter(a=>a.payment_id===paymentId);
  if(!rows.length)return '<span class="muted">Not allocated</span>';
  return rows.map(a=>{const bill=bills.find(b=>b.bill_id===a.bill_id);return '<div>'+money(a.allocated_amount)+' → '+safe(serviceName(bill?.service_id))+' · '+safe(bill?.bill_number||dateFmt(bill?.bill_date)||'Bill')+'</div>'}).join('');
+}
+async function loadBillImports(showToast=false){
+ const {data,error}=await sb.from('homeledger_bill_imports').select('id,source_type,source_sender,source_subject,received_at,provider_name,bill_number,bill_date,due_date,total_amount,review_status,extraction_confidence,created_at').eq('household_id',household.id).is('archived_at',null).order('created_at',{ascending:false}).limit(100);
+ if(error){$('billImportsTable').innerHTML='<div class="empty">Bill Inbox database is not ready yet. Apply the HomeLedger bill automation migration in the development Supabase project. <br><span class="inbox-meta">'+safe(error.message)+'</span></div>';return}
+ billImports=data||[];renderBillImports();if(showToast)toast('Bill Inbox refreshed');
+}
+function renderBillImports(){
+ const pending=billImports.filter(x=>x.review_status==='pending_review').length,approved=billImports.filter(x=>x.review_status==='approved').length,dismissed=billImports.filter(x=>x.review_status==='dismissed').length;
+ $('importsPending').textContent=pending;$('importsApproved').textContent=approved;$('importsDismissed').textContent=dismissed;
+ $('billImportsTable').innerHTML=billImports.length?'<table><thead><tr><th>Received</th><th>Sender / subject</th><th>Detected provider</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+billImports.map(x=>'<tr><td>'+dateFmt((x.received_at||x.created_at||'').slice(0,10))+'</td><td><strong>'+safe(x.source_sender||'Manual import')+'</strong><div class="inbox-meta">'+safe(x.source_subject||'—')+'</div></td><td>'+safe(x.provider_name||'Not identified')+'</td><td class="amount">'+(x.total_amount?money(x.total_amount):'—')+'</td><td><span class="inbox-status">'+safe((x.review_status||'pending_review').replace('_',' '))+'</span></td></tr>').join('')+'</tbody></table>':'<div class="empty"><div style="font-size:30px;margin-bottom:8px">✉</div><strong>No bill emails yet</strong><p>Once Gmail is connected, messages labelled <strong>HomeLedger-Bills</strong> will appear here for your review.</p><span class="inbox-meta">Nothing is imported into Bills until you approve it.</span></div>';
 }
 function renderBills(){
  const total=bills.reduce((a,b)=>a+Number(b.total_amount||0),0),paid=bills.reduce((a,b)=>a+Number(b.amount_paid||0),0),due=bills.reduce((a,b)=>a+Number(b.balance_due||0),0);
