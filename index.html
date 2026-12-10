@@ -135,7 +135,7 @@ async function loadPaymentAllocations(){
 function allocationSummary(paymentId){
  const rows=paymentAllocations.filter(a=>a.payment_id===paymentId);
  if(!rows.length)return '<span class="muted">Not allocated</span>';
- return rows.map(a=>{const bill=bills.find(b=>b.bill_id===a.bill_id);return '<div>'+money(a.allocated_amount)+' → '+safe(bill?.bill_number||dateFmt(bill?.bill_date)||'Bill')+'</div>'}).join('');
+ return rows.map(a=>{const bill=bills.find(b=>b.bill_id===a.bill_id);return '<div>'+money(a.allocated_amount)+' → '+safe(serviceName(bill?.service_id))+' · '+safe(bill?.bill_number||dateFmt(bill?.bill_date)||'Bill')+'</div>'}).join('');
 }
 function renderBills(){
  const total=bills.reduce((a,b)=>a+Number(b.total_amount||0),0),paid=bills.reduce((a,b)=>a+Number(b.amount_paid||0),0),due=bills.reduce((a,b)=>a+Number(b.balance_due||0),0);
@@ -174,7 +174,7 @@ function openPaymentModal(){
  if(!services.length){toast('Add a service first');showPage('services');return}
  const active=services.filter(s=>s.is_active);
  const openBills=bills.filter(b=>Number(b.balance_due)>0);
- const billOptions=serviceId=>'<option value="">Choose a bill</option>'+openBills.filter(b=>b.service_id===serviceId).map(b=>'<option value="'+b.bill_id+'" data-balance="'+b.balance_due+'">'+safe(b.bill_number||dateFmt(b.bill_date))+' · Due '+money(b.balance_due)+'</option>').join('');
+ const billOptions=()=>'<option value="">Choose a bill</option>'+openBills.map(b=>'<option value="'+b.bill_id+'" data-balance="'+b.balance_due+'">'+safe(serviceName(b.service_id))+' · '+safe(b.bill_number||dateFmt(b.bill_date))+' · Due '+money(b.balance_due)+'</option>').join('');
  modal('Add payment','<form id="paymentForm"><div class="field"><label>Service</label><select name="service_id" id="paymentService" required>'+active.map(s=>'<option value="'+s.id+'">'+safe(s.name)+'</option>').join('')+'</select></div><div class="formgrid"><div class="field"><label>Amount (₹)</label><input name="amount" id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div><div class="field"><label>Payment date</label><input name="payment_date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></div><div class="field"><label>Payment method</label><select name="payment_method"><option value="upi">UPI</option><option value="cash">Cash</option><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="cheque">Cheque</option><option value="other">Other</option></select></div><div class="field"><label>Notes (optional)</label><input name="notes" placeholder="e.g. December newspaper"></div></div><div class="field"><label>Allocate this payment to bills (optional)</label><div id="allocationRows"></div><button type="button" class="btn secondary" id="addAllocationRow">+ Add another bill</button><small class="muted">You can split one payment across several bills. The total allocated cannot exceed the payment amount or any bill’s remaining balance.</small><div id="allocationTotal" class="muted\" style=\"font-size:13px;margin-top:6px\">Allocated: ₹0</div><div id="allocationError" class="error\"></div></div><button class="btn full" id="savePaymentBtn">Save payment</button></form>');
  const serviceSelect=$('paymentService'), rowsRoot=$('allocationRows');
  function updateAllocationSummary(){
@@ -184,7 +184,7 @@ function openPaymentModal(){
   $('allocationError').textContent=total>paymentAmount?'Allocated amount exceeds the payment amount.':'';
  }
  function addAllocationRow(){
-  const row=document.createElement('div');row.className='formgrid allocation-row';row.style.alignItems='end';row.innerHTML='<div class=\"field\"><label>Bill</label><select class=\"allocation-bill\">'+billOptions(serviceSelect.value)+'</select></div><div class=\"field\"><label>Amount to allocate (₹)</label><div style=\"display:flex;gap:6px\"><input class=\"allocation-amount\" type=\"number\" min=\"0.01\" step=\"0.01\" placeholder=\"0.00\" style=\"min-width:0\"><button type=\"button\" class=\"btn ghost remove-allocation\" aria-label=\"Remove allocation\">×</button></div></div>';
+  const row=document.createElement('div');row.className='formgrid allocation-row';row.style.alignItems='end';row.innerHTML='<div class=\"field\"><label>Bill</label><select class=\"allocation-bill\">'+billOptions()+'</select></div><div class=\"field\"><label>Amount to allocate (₹)</label><div style=\"display:flex;gap:6px\"><input class=\"allocation-amount\" type=\"number\" min=\"0.01\" step=\"0.01\" placeholder=\"0.00\" style=\"min-width:0\"><button type=\"button\" class=\"btn ghost remove-allocation\" aria-label=\"Remove allocation\">×</button></div></div>';
   rowsRoot.appendChild(row);
   row.querySelector('.allocation-amount').addEventListener('input',updateAllocationSummary);
   row.querySelector('.remove-allocation').onclick=()=>{row.remove();updateAllocationSummary()};
@@ -192,8 +192,7 @@ function openPaymentModal(){
  }
  $('addAllocationRow').onclick=addAllocationRow;
  $('paymentAmount').oninput=updateAllocationSummary;
- serviceSelect.onchange=()=>{rowsRoot.innerHTML='';updateAllocationSummary()};
- if(openBills.some(b=>b.service_id===serviceSelect.value))addAllocationRow();
+ if(openBills.length)addAllocationRow();
  $('paymentForm').onsubmit=async e=>{
   e.preventDefault();
   const f=new FormData(e.target),amount=Number(f.get('amount'));
